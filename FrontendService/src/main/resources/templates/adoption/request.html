@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Adoption Request</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">🐾 Pet Adoption</a>
+            <a class="nav-link text-white" th:href="@{/pets}">Pets</a>
+        </div>
+    </nav>
+    <div class="container py-4">
+        <h2>Submit Adoption Request</h2>
+        <p class="text-muted">Validation Service + Medical Service checks (pet vaccinated, eligibility).</p>
+        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+        <div th:if="${adopter == null}" class="alert alert-warning">
+            No adopter profile found for your login (email). Please <a th:href="@{/adopter/register}">register as adopter</a> first, then login with the same email.
+        </div>
+        <form th:if="${adopter != null}" th:action="@{/adoption/request}" th:object="${request}" method="post" class="card p-4">
+            <input type="hidden" th:field="*{adopterId}">
+            <p><strong>Adopter:</strong> <span th:text="${adopter.name}"></span> (ID: <span th:text="${adopter.adopterId}"></span>)</p>
+            <div class="mb-3">
+                <label class="form-label">Select Pet</label>
+                <select th:field="*{petId}" class="form-select" required>
+                    <option value="">-- Choose a pet --</option>
+                    <option th:each="p : ${pets}" th:value="${p.petId}" th:text="${p.name + ' (ID: ' + p.petId + ', ' + p.type + ')'}"></option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Request</button>
+            <a th:href="@{/pets}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</body>
+</html>

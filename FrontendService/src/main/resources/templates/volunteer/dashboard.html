@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Volunteer Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">🐾 Pet Adoption</a>
+            <a class="nav-link text-white" th:href="@{/volunteer/dashboard}">Dashboard</a>
+            <a class="nav-link text-white" th:href="@{/volunteer/pets}">Assigned Pets</a>
+            <a class="nav-link text-white" th:href="@{/volunteer/events}">Events</a>
+            <a class="nav-link text-white" th:href="@{/logout}">Logout</a>
+        </div>
+    </nav>
+    <div class="container py-4">
+        <h2>Volunteer Dashboard</h2>
+        <p class="lead">Welcome, <span th:text="${username}"></span>. Security Service → role validation.</p>
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Assigned Pets</h5>
+                        <p>View and manage pets assigned to you. Update photos and daily observations.</p>
+                        <a th:href="@{/volunteer/pets}" class="btn btn-primary">Assigned Pets</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Daily Pet Update</h5>
+                        <p>Log daily observations (behavior, feeding) for assigned pets.</p>
+                        <a th:href="@{/volunteer/pets}" class="btn btn-primary">Go to Pets → Update</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Event Participation</h5>
+                        <p>Register for adoption events and outreach campaigns.</p>
+                        <a th:href="@{/volunteer/events}" class="btn btn-primary">Events</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

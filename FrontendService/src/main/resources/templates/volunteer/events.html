@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Event Participation (Volunteer)</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">🐾 Pet Adoption</a>
+            <a class="nav-link text-white" th:href="@{/volunteer/dashboard}">Dashboard</a>
+            <a class="nav-link text-white" th:href="@{/volunteer/pets}">Assigned Pets</a>
+            <a class="nav-link text-white" th:href="@{/volunteer/events}">Events</a>
+            <a class="nav-link text-white" th:href="@{/logout}">Logout</a>
+        </div>
+    </nav>
+    <div class="container py-4">
+        <h2>Event Participation</h2>
+        <p class="text-muted">Register for adoption events and awareness programs. Event management.</p>
+        <div class="card">
+            <div class="card-body">
+                <p>Upcoming adoption drives and outreach events will be listed here.</p>
+                <p class="text-muted">No events scheduled at the moment. Check back later or contact your coordinator.</p>
+            </div>
+        </div>
+        <a th:href="@{/volunteer/dashboard}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+    </div>
+</body>
+</html>

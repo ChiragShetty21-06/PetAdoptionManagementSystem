@@ -1,0 +1,194 @@
+# Pet Adoption Management System - Docker Compose
+# Run from PetAdoptionManagementSystem directory: docker-compose up -d
+
+services:
+  mysql:
+    image: mysql:8
+    container_name: pet-adoption-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: test_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - pet-adoption-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  eureka-server:
+    build:
+      context: ./EurekaServer
+      dockerfile: Dockerfile
+    container_name: pet-adoption-eureka
+    environment:
+      EUREKA_INSTANCE_HOSTNAME: eureka-server
+    ports:
+      - "9050:9050"
+    networks:
+      - pet-adoption-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  api-gateway:
+    build:
+      context: ./ApiGateway
+      dockerfile: Dockerfile
+    container_name: pet-adoption-gateway
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:9050/eureka
+      EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+    ports:
+      - "9060:9060"
+    networks:
+      - pet-adoption-network
+    depends_on:
+      - eureka-server
+
+  security-service:
+    build:
+      context: ./SecurityService
+      dockerfile: Dockerfile
+    container_name: pet-adoption-security
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/test_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:9050/eureka
+      EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+    ports:
+      - "9030:9030"
+    networks:
+      - pet-adoption-network
+    depends_on:
+      - eureka-server
+      mysql:
+        condition: service_healthy
+
+  pet-service:
+    build:
+      context: ./PetService
+      dockerfile: Dockerfile
+    container_name: pet-adoption-pet-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/test_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:9050/eureka
+      EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+    ports:
+      - "8080:8080"
+    networks:
+      - pet-adoption-network
+    depends_on:
+      - eureka-server
+      mysql:
+        condition: service_healthy
+
+  adopter-service:
+    build:
+      context: ./AdopterService
+      dockerfile: Dockerfile
+    container_name: pet-adoption-adopter-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/test_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:9050/eureka
+      EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+    ports:
+      - "8090:8090"
+    networks:
+      - pet-adoption-network
+    depends_on:
+      - eureka-server
+      mysql:
+        condition: service_healthy
+
+  adoption-service:
+    build:
+      context: ./AdoptionService
+      dockerfile: Dockerfile
+    container_name: pet-adoption-adoption-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/test_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:9050/eureka
+      EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+    ports:
+      - "9010:9010"
+    networks:
+      - pet-adoption-network
+    depends_on:
+      - eureka-server
+      mysql:
+        condition: service_healthy
+
+  medical-service:
+    build:
+      context: ./MedicalService
+      dockerfile: Dockerfile
+    container_name: pet-adoption-medical-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/test_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:9050/eureka
+      EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+    ports:
+      - "9020:9020"
+    networks:
+      - pet-adoption-network
+    depends_on:
+      - eureka-server
+      mysql:
+        condition: service_healthy
+
+  validation-service:
+    build:
+      context: ./ValidationService
+      dockerfile: Dockerfile
+    container_name: pet-adoption-validation-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/test_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:9050/eureka
+      EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+    ports:
+      - "9040:9040"
+    networks:
+      - pet-adoption-network
+    depends_on:
+      - eureka-server
+      mysql:
+        condition: service_healthy
+
+  frontend-service:
+    build:
+      context: ./FrontendService
+      dockerfile: Dockerfile
+    container_name: pet-adoption-frontend
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:9050/eureka
+      EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+    ports:
+      - "9000:9000"
+    networks:
+      - pet-adoption-network
+    depends_on:
+      - eureka-server
+      - api-gateway
+
+networks:
+  pet-adoption-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
